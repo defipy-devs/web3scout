@@ -1,0 +1,49 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install . pytest
+      - run: python -m pytest tests -q
+
+  # DeFiPy's own tests, run against this version of web3scout. A failure means the
+  # change breaks DeFiPy, or that DeFiPy needs an update to go with it.
+  defipy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: web3scout
+      - uses: actions/checkout@v7
+        with:
+          repository: defipy-devs/defipy
+          path: defipy
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: >
+          pip install ./web3scout "./defipy[agentic]" pytest
+          "git+https://github.com/defipy-devs/uniswappy@main"
+          "git+https://github.com/defipy-devs/balancerpy@main"
+          "git+https://github.com/defipy-devs/stableswappy@main"
+      - run: python -m pytest python/test -q
+        working-directory: defipy

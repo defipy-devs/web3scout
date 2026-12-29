@@ -5,6 +5,12 @@ All notable changes to Web3Scout are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.2] — Unreleased
+
+### Fixed
+- `pip` versions before 26.0 can install the package again. `eth_tester` only
+  publishes pre-releases, and the requirement now names one (`>= 0.9.0b1`).
+
 ## [1.0.1] — 2026-12-28
 
 ### Fixed

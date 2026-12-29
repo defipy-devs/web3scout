@@ -15,7 +15,15 @@ import eth_abi
 from eth_abi import decode
 from eth_typing import HexAddress
 from eth_utils import encode_hex, function_abi_to_4byte_selector
-from eth_utils.abi import _abi_to_signature, function_signature_to_4byte_selector
+
+# eth_utils 5.x promoted abi_to_signature to public API; earlier versions
+# expose it as _abi_to_signature. Shim to support both.
+try:
+    from eth_utils.abi import abi_to_signature
+except ImportError:
+    from eth_utils.abi import _abi_to_signature as abi_to_signature
+from eth_utils.abi import function_signature_to_4byte_selector
+
 from hexbytes import HexBytes
 from web3 import Web3
 from web3._utils.abi import get_abi_input_names, get_abi_input_types
@@ -496,6 +504,6 @@ class ABILoad:
         # https://stackoverflow.com/a/8534381/315168
         fn_abi = next((a for a in contract_abi if a.get("name") == func.fn_name), None)
         assert fn_abi, f"Could not find function {func.fn_name} in Contract ABI"
-        function_signature = _abi_to_signature(fn_abi)
+        function_signature = abi_to_signature(fn_abi)
         fn_selector = function_signature_to_4byte_selector(function_signature)  # type: ignore
         return fn_selector

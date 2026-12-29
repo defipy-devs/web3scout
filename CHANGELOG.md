@@ -5,6 +5,18 @@ All notable changes to Web3Scout are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] — 2026-12-28
+
+### Fixed
+- Transaction and block hashes are returned without the `0x` prefix on both
+  `hexbytes` 0.x and 1.x.
+- `abi_load` imports `abi_to_signature` on both `eth_utils` 4.x and 5.x.
+- README: the Uniswap V2/V3 examples now pass the required `address` argument
+  show the current event record format, and use a working public RPC; added the missing `cd` install step.
+
+### Added
+- `tests/test_smoke_import.py`.
+
 ## [1.0.0] — 2026-06-18
 
 First stable release. Web3Scout now stands on its own as a self-contained

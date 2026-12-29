@@ -56,7 +56,10 @@ class Conversion:
             Checksummed Ethereum address
         """
         if isinstance(raw, HexBytes):
-            return raw.hex()  # or data.decode() if it's UTF-8 encoded
+            # hexbytes 0.x returns "0x..."; hexbytes 1.x returns unprefixed.
+            # Normalize to unprefixed for version-independent behavior.
+            hex_str = raw.hex()
+            return hex_str[2:] if hex_str.startswith("0x") else hex_str
         elif isinstance(raw, bytes):
             return raw.hex()
         elif isinstance(raw, str):

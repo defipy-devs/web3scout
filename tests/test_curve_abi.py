@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import pytest
 from conftest import read_source, PROD_PATH
 
@@ -56,7 +57,8 @@ class TestPackagingCloseout:
         setup_py = os.path.join(PROD_PATH, "..", "..", "setup.py")
         with open(setup_py) as f:
             text = f.read()
-        assert "version='1.0.0'" in text
+        m = re.search(r"version='(\d+)\.(\d+)\.(\d+)'", text)
+        assert m and tuple(map(int, m.groups())) >= (1, 0, 0)
 
     def test_both_protocols_packaged(self):
         manifest = os.path.join(PROD_PATH, "..", "..", "MANIFEST.in")

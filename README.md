@@ -26,6 +26,7 @@ reads, and reorg-aware block monitoring — behind a small, stable API (`ABILoad
 ## Installation 
 ```
 > git clone https://github.com/defipy-devs/web3scout
+> cd web3scout
 > pip install .
 ```
 or
@@ -33,146 +34,61 @@ or
 > pip install Web3Scout
 ```
 
-## Uni V2 Swap Events (Polygon) Example
+## Uni V2 Swap Events (Ethereum) Example
 
 ```
 from web3scout import *
 
+connect = ConnectW3("https://ethereum-rpc.publicnode.com")   # any Ethereum mainnet RPC
+connect.apply()
+
+pool = "0xB4e16d0168e52d35CaCD2c6185b44281Ec28C9Dc"
 abi = ABILoad(Platform.SUSHI, JSONContract.UniswapV2Pair)
-connect = ConnectW3(Net.POLYGON)
-connect.apply()
-
 rEvents = RetrieveEvents(connect, abi)
-last_block = rEvents.latest_block()
-start_block = last_block - 3
-dict_events = rEvents.apply(EventType.SWAP, start_block=start_block, end_block=last_block)
+last = rEvents.latest_block()
+dict_events = rEvents.apply(EventType.SWAP, address=pool, start_block=last-50, end_block=last)
 ```
 
 ```javascript
-swap at block:61,234,918 tx:0x9f16c76b6a83ac424ea736fb7dd2b1fc735888f222ee04dc1b1f7b933469faf8
-swap at block:61,234,918 tx:0x9f16c76b6a83ac424ea736fb7dd2b1fc735888f222ee04dc1b1f7b933469faf8
-swap at block:61,234,918 tx:0x9f16c76b6a83ac424ea736fb7dd2b1fc735888f222ee04dc1b1f7b933469faf8
-swap at block:61,234,918 tx:0x9f16c76b6a83ac424ea736fb7dd2b1fc735888f222ee04dc1b1f7b933469faf8
-.
+{0: {'blockNumber': 20850123,
+  'event': 'Swap',
+  'address': '0xB4e16d0168e52d35CaCD2c6185b44281Ec28C9Dc',
+  'blockHash': '0x…',
+  'logIndex': 12,
+  'transactionHash': '0x…',
+  'transactionIndex': 3,
+  'args': {'sender': '0x…', 'to': '0x…', 'amount0In': 2500000000, 'amount1In': 0,
+           'amount0Out': 0, 'amount1Out': 731000000000000000}}}
 ```
 
-```
-dict_events
-```
-
-```javascript
-{0: {'chain': 'polygon',
-  'contract': 'uniswapv2pair',
-  'type': 'swap',
-  'platform': 'sushi',
-  'address': '0x604229c960e5cacf2aaeac8be68ac07ba9df81c3',
-  'tx_hash': '0x9f16c76b6a83ac424ea736fb7dd2b1fc735888f222ee04dc1b1f7b933469faf8',
-  'blk_num': 61234918,
-  'timestamp': 1725051030,
-  'details': {'web3_type': web3._utils.datatypes.Swap,
-   'token0': '0xa5E0829CaCEd8fFDD4De3c43696c57F7D7A678ff',
-   'token1': '0xbF6f53423F25Df43a057F42A840158D6fDdB45BF',
-   'amount0In': 19000000000000000000,
-   'amount1Out': 7889648}},
- 1: {'chain': 'polygon',
-  'contract': 'uniswapv2pair',
-  'type': 'swap',
-  'platform': 'sushi',
-  'address': '0x604229c960e5cacf2aaeac8be68ac07ba9df81c3',
-  'tx_hash': '0x9f16c76b6a83ac424ea736fb7dd2b1fc735888f222ee04dc1b1f7b933469faf8',
-  'blk_num': 61234918,
-  'timestamp': 1725051030,
-  'details': {'web3_type': web3._utils.datatypes.Swap,
-   'token0': '0xa5E0829CaCEd8fFDD4De3c43696c57F7D7A678ff',
-   'token1': '0xa5E0829CaCEd8fFDD4De3c43696c57F7D7A678ff',
-   'amount0In': 0,
-   'amount1Out': 0}},
- 2: {'chain': 'polygon',
-  'contract': 'uniswapv2pair',
-  'type': 'swap',
-  'platform': 'sushi',
-  'address': '0x3c986748414a812e455dcd5418246b8fded5c369',
-  'tx_hash': '0x9f16c76b6a83ac424ea736fb7dd2b1fc735888f222ee04dc1b1f7b933469faf8',
-  'blk_num': 61234918,
-  'timestamp': 1725051030,
-  'details': {'web3_type': web3._utils.datatypes.Swap,
-   'token0': '0xa5E0829CaCEd8fFDD4De3c43696c57F7D7A678ff',
-   'token1': '0xbF6f53423F25Df43a057F42A840158D6fDdB45BF',
-   'amount0In': 21176176598530377323,
-   'amount1Out': 796785880798504079}},
- 3: {'chain': 'polygon',
-  'contract': 'uniswapv2pair',
-  'type': 'swap',
-  'platform': 'sushi',
-  'address': '0x3c986748414a812e455dcd5418246b8fded5c369',
-  'tx_hash': '0x9f16c76b6a83ac424ea736fb7dd2b1fc735888f222ee04dc1b1f7b933469faf8',
-  'blk_num': 61234918,
-  'timestamp': 1725051030,
-  'details': {'web3_type': web3._utils.datatypes.Swap,
-   'token0': '0xa5E0829CaCEd8fFDD4De3c43696c57F7D7A678ff',
-   'token1': '0xa5E0829CaCEd8fFDD4De3c43696c57F7D7A678ff',
-   'amount0In': 0,
-   'amount1Out': 0}}}
-```
-
-## Uni V3 Swap Events (Polygon) Example
+## Uni V3 Mint Events (Ethereum) Example
 
 ```
 from web3scout import *
 
-abi = ABILoad(Platform.UNIV3, JSONContract.UniswapV3Pool)
-connect = ConnectW3(Net.POLYGON)
+connect = ConnectW3("https://ethereum-rpc.publicnode.com")   # any Ethereum mainnet RPC
 connect.apply()
 
+pool = "0x8ad599c3A0ff1dE082011EFDDc58f1908eb6e6D8"
+abi = ABILoad(Platform.UNIV3, JSONContract.UniswapV3Pool)
 rEvents = RetrieveEvents(connect, abi)
-last_block = rEvents.latest_block()
-start_block = last_block - 15
-dict_events = rEvents.apply(EventType.MINT, start_block=start_block, end_block=last_block)
+last = rEvents.latest_block()
+dict_events = rEvents.apply(EventType.MINT, address=pool, start_block=last-500, end_block=last)
 ```
 
 ```javascript
-mint at block:61,391,083 tx:0xe499971b5410e766d00bf4467c6b333cda04577f1068bb676debe72331254365
-mint at block:61,391,092 tx:0x29d53602b1bbd67734c2e3deba8ad0a55aa84204a6244e720f24ee5160505213
-.
+{0: {'blockNumber': 20850123,
+  'event': 'Mint',
+  'address': '0x8ad599c3A0ff1dE082011EFDDc58f1908eb6e6D8',
+  'blockHash': '0x…',
+  'logIndex': 12,
+  'transactionHash': '0x…',
+  'transactionIndex': 3,
+  'args': {'sender': '0x…', 'owner': '0x…', 'tickLower': 190800, 'tickUpper': 201000,
+           'amount': 884887839988325, 'amount0': 39958320, 'amount1': 17912626000000000}}}
 ```
 
-```
-dict_events
-```
-
-```javascript
-{0: {'chain': 'polygon',
-  'contract': 'uniswapv3pool',
-  'type': 'mint',
-  'platform': 'uniswap_v3',
-  'pool_address': '0xb6e57ed85c4c9dbfef2a68711e9d6f36c56e0fcb',
-  'tx_hash': '0xe499971b5410e766d00bf4467c6b333cda04577f1068bb676debe72331254365',
-  'blk_num': 61391083,
-  'timestamp': 1725401207,
-  'details': {'web3_type': web3._utils.datatypes.Mint,
-   'owner': '0xC36442b4a4522E871399CD717aBDD847Ab11FE88',
-   'tick_lower': -286090,
-   'tick_upper': -284860,
-   'liquidity_amount': 884887839988325,
-   'amount0': 39958320744269616249,
-   'amount1': 17912626}},
- 1: {'chain': 'polygon',
-  'contract': 'uniswapv3pool',
-  'type': 'mint',
-  'platform': 'uniswap_v3',
-  'pool_address': '0x960fdfe0de1079459493a7e3aa857f8ce0b34016',
-  'tx_hash': '0x29d53602b1bbd67734c2e3deba8ad0a55aa84204a6244e720f24ee5160505213',
-  'blk_num': 61391092,
-  'timestamp': 1725401227,
-  'details': {'web3_type': web3._utils.datatypes.Mint,
-   'owner': '0xC36442b4a4522E871399CD717aBDD847Ab11FE88',
-   'tick_lower': 22600,
-   'tick_upper': 40000,
-   'liquidity_amount': 7675592444129481120,
-   'amount0': 64052149877205455,
-   'amount1': 29656680135133456015}}}
-```
-
+> Output values above are illustrative. Each example reads the USDC/WETH pool.
 
 ## Protocol Coverage
 
@@ -195,7 +111,7 @@ Vault's `getPoolTokens`) use the contract proxy from `ABILoad(...).apply(w3, add
 ```
 from web3scout import *
 
-connect = ConnectW3("https://eth.llamarpc.com")   # any Ethereum mainnet RPC
+connect = ConnectW3("https://ethereum-rpc.publicnode.com")   # any Ethereum mainnet RPC
 connect.apply()
 w3 = connect.get_w3()
 
@@ -211,8 +127,8 @@ pool_state = ViewContract(connect, pool_abi, verbose=True).apply(pool_addr)
 [0] getPoolId()             b'\x5c\x6e\xe3\x04...'                     # 32-byte pool id
 [1] getVault()              0xBA12222222228d8Ba445958a75a0704d566BF2C8
 [2] getNormalizedWeights()  [800000000000000000, 200000000000000000]  # 80% / 20% (1e18)
-[3] getSwapFeePercentage()  1000000000000000                          # 0.1% (1e18)
-[4] totalSupply()           24875403726528338391741
+[3] getSwapFeePercentage()  10000000000000000                         # 1% (1e18)
+[4] totalSupply()           5939532974566875610332579
 ```
 
 Pool token addresses and balances live on the Vault, keyed by the pool id:
@@ -233,7 +149,7 @@ take an index, so those go through the contract proxy.
 ```
 from web3scout import *
 
-connect = ConnectW3("https://eth.llamarpc.com")   # any Ethereum mainnet RPC
+connect = ConnectW3("https://ethereum-rpc.publicnode.com")   # any Ethereum mainnet RPC
 connect.apply()
 w3 = connect.get_w3()
 
@@ -251,12 +167,12 @@ for i in range(3):
 ```
 
 ```javascript
-[0] A()    2000
-[1] fee()  1000000              # 1e10-scaled
+[0] A()    4000
+[1] fee()  1500000              # 1e10-scaled
 
-0x6B175474E89094C44Da98b954EedeAC495271d0F 412300000000000000000000000   # DAI
-0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 398700000000                  # USDC
-0xdAC17F958D2ee523a2206206994597C13D831ec7 376500000000                  # USDT
+0x6B175474E89094C44Da98b954EedeAC495271d0F 25363560802246588151552267    # DAI
+0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 26437664222622                # USDC
+0xdAC17F958D2ee523a2206206994597C13D831ec7 109352135725584               # USDT
 ```
 
 > Output values above are illustrative; the addresses (Balancer V2 Vault, Curve
@@ -274,7 +190,7 @@ args}` — where `args` holds the decoded event fields.
 ```
 from web3scout import *
 
-connect = ConnectW3("https://eth.llamarpc.com")   # any Ethereum mainnet RPC
+connect = ConnectW3("https://ethereum-rpc.publicnode.com")   # any Ethereum mainnet RPC
 connect.apply()
 
 pool = "0xbEbc44782C7dB0a1A60Cb6fe97d0b483032FF1C7"   # Curve 3pool
@@ -346,6 +262,9 @@ Tests cover bug fixes and regression checks across:
 - **fetch_token** — error handling in token metadata fetches
 - **deploy** — contract deployment class references
 - **abi_load** — import path corrections
+- **balancer_abi / curve_abi** — Balancer and Curve ABI, enum and packaging surface
+- **events_swaps / events_liquidity** — Balancer and Curve event decoding
+- **smoke_import** — the installed package imports and exposes its public symbols
 - **reorg_monitor** — chain reorganization monitoring imports
 - **block_header** — BlockHeader dataclass (extracted from eth_defi)
 - **token** — ERC-20 token creation
